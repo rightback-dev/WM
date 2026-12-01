@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard</title>
+    
+    {% include 'theme_head.html' %}
+    </head>
+<body>
+    {% include 'page_effects.html' %}
+    {% include 'navbar.html' %}
+
+    <main style="max-width: 1300px; margin: 30px auto; padding: 0 20px;">
+        <!-- FILTERS -->
+        <section class="filter-panel">
+            <div class="filter-panel-head">
+                <span class="filter-panel-icon">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M4 6h16M7 12h10M10 18h4"/>
+                    </svg>
+                </span>
+                <div>
+                    <div class="filter-panel-title">Filters</div>
+                    <div class="filter-panel-subtitle">Narrow down your orders</div>
+                </div>
+            </div>
+            <form action="{{ url_for('dashboard') }}" method="GET" class="filters">
+            
+            <div class="form-group">
+                <label for="purchase_id">ID</label>
+                <input 
+                    type="number" 
+                    min="1" 
+                    id="purchase_id" 
+                    name="purchase_id" 
+                    value="{{ filters.purchase_id if filters else '' }}" 
+                    placeholder="e.g. 12" 
+                    autocomplete="off">
+            </div>
+
+            <div class="form-group">
+                <label for="category">Category</label>
+                <select name="category" id="category">
+                    <option value="">All</option>
+                    {% for category in categories %}
+                        <option value="{{ category }}" {% if filters and filters.category == category %}selected{% endif %}>
+                            {{ category }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="product">Product contains</label>
+                <input 
+                    type="text" 
+                    id="product" 
+                    name="product" 
+                    value="{{ filters.product if filters else '' }}" 
+                    placeholder="e.g. milk" 
+                    autocomplete="off">
+            </div>
+
+            <div class="form-group">
+                <label for="min_price">Min price</label>
+                <input 
+                    type="number" 
+                    step="0.01" 
+                    min="0" 
+                    id="min_price" 
+                    name="min_price" 
+                    value="{{ filters.min_price if filters else '' }}">
+            </div>
+
+            <div class="form-group">
+                <label for="max_price">Max price</label>
+                <input 
+                    type="number" 
+                    step="0.01" 
+                    min="0" 
+                    id="max_price" 
+                    name="max_price" 
+                    value="{{ filters.max_price if filters else '' }}">
+            </div>
+
+            <div class="form-group">
+                <label for="date_from">From date</label>
+                <input 
+                    type="date" 
+                    id="date_from" 
+                    name="date_from" 
+                    value="{{ filters.date_from if filters else '' }}">
+            </div>
+
+            <div class="form-group">
+                <label for="date_to">To date</label>
+                <input 
+                    type="date" 
+                    id="date_to" 
+                    name="date_to" 
+                    value="{{ filters.date_to if filters else '' }}">
+            </div>
+
+            <div class="filter-actions">
+                <button type="submit" class="btn btn-primary">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                    Search
+                </button>
+                <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">Clear filters</a>
+            </div>
+            </form>
+        </section>
+
+        <!-- SEZIONE RISULTATI ACQUISTI (CARD INDEPENDENTI) -->
+        {% if rows %}
+            <div class="purchases-grid">
+                {% for row in rows %}
+                <div class="purchase-card">
+                    <div class="purchase-header">
+                        <span class="product-name">{{ row.product }}</span>
+                        <span class="price">€{{ "%.2f"|format(row.price * row.quantity) }}</span>
+                    </div>
+                    <div class="purchase-body">
+                        <p><strong>ID:</strong> {{ row.id }}</p>
+                        <p><strong>Category:</strong> {{ row.category }}</p>
+                        <p><strong>Price:</strong> €{{ "%.2f"|format(row.price) }}</p>
+                        <p><strong>Quantity:</strong> {{ row.quantity }}</p>
+                        <p><strong>Date:</strong> {{ row.purchase_date }}</p>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p id="error-message">Either there are no purchases that match these filters or there are no purchases made by <strong>{{ username }}</strong></p>
+        {% endif %}
+
+    </main>
+    {% include 'theme_toggle.html' %}
+</body>
+</html>

@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ depot.name }}</title>
+
+    {% include 'theme_head.html' %}
+    </head>
+<body>
+    {% include 'page_effects.html' %}
+    {% include 'navbar.html' %}
+
+    <main style="max-width: 1300px; margin: 30px auto; padding: 0 20px;">
+        <p style="margin:0 0 6px;">
+            <a href="{{ url_for('depots') }}" style="color:#5b5ce2; text-decoration:none;">
+                &larr; All depots
+            </a>
+        </p>
+        
+        <div style="display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 15px; margin-bottom: 20px;">
+            <div>
+                <h2 style="text-align:left; margin: 0 0 6px 0;">{{ depot.name }}</h2>
+                <p class="summary" style="margin: 0;">{{ depot.city }}</p>
+            </div>
+            
+            <!-- Search Bar -->
+            <form method="GET" action="{{ url_for('depot_detail', depot_id=depot.id) }}" style="display: flex; gap: 10px; max-width: 400px; width: 100%;">
+                <input type="text" name="q" value="{{ search_query }}" placeholder="Search in this depot..." 
+                       style="flex: 1; padding: 10px; border-radius: 8px; border: 1px solid #cbd5e1;">
+                <button type="submit" class="btn btn-primary" style="width: auto; padding: 10px 20px; margin: 0;">Search</button>
+                {% if search_query %}
+                    <a href="{{ url_for('depot_detail', depot_id=depot.id) }}" class="btn btn-secondary" style="width: auto; padding: 10px 20px; margin: 0;">Clear</a>
+                {% endif %}
+            </form>
+        </div>
+
+        {% include '_flash.html' %}
+
+        <div class="shop-grid">
+            {% if products %}
+                {% for p in products %}
+                    <div class="shop-card">
+                        <div class="shop-info">
+                            <h4>{{ p.name }}</h4>
+                            <p class="shop-cat">{{ p.category }}</p>
+                            <p class="shop-price">€{{ "%.2f"|format(p.price) }}</p>
+                            <p class="shop-stock">In stock: {{ p.quantity }}</p>
+                        </div>
+            
+                        <!-- Cart Button (for normal users) -->
+                        <form method="GET" action="{{ url_for('purchase') }}" class="cart-form">
+                            <input type="hidden" name="depot" value="{{ depot.id }}">
+                            <input type="hidden" name="product" value="{{ p.id }}">
+                            <button type="submit" class="cart-btn" title="Go to purchase page" aria-label="Select {{ p.name }}">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <circle cx="9"  cy="21" r="1"></circle>
+                                    <circle cx="20" cy="21" r="1"></circle>
+                                    <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+                                </svg>
+                            </button>
+                        </form>
+
+                        <!-- Manage Button (for admins) -->
+                        {% if is_admin %}
+                        <a href="{{ url_for('manage_depot_stock_view', depot_id=depot.id, product_id=p.id) }}" 
+                        class="btn btn-secondary" 
+                        style="position: absolute; bottom: 10px; left: 10px; width: auto; padding: 6px 12px; font-size: 0.8rem; margin: 0;">
+                            Manage
+                        </a>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+            {% else %}
+                <div style="grid-column: 1 / -1; text-align: center; padding: 40px; color: #64748b;">
+                    {% if search_query %}
+                        <p style="font-size: 1.1rem;">No products found matching "{{ search_query }}" in this depot.</p>
+                    {% else %}
+                        <p class="summary">This depot has no products in stock.</p>
+                    {% endif %}
+                </div>
+            {% endif %}
+
+            <!-- Admin: Add Product Card (Only show if not searching) -->
+            {% if is_admin and not search_query %}
+                <a href="{{ url_for('add_product_to_depot_view', depot_id=depot.id) }}" class="add-card" title="Add product to depot">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="12" y1="5" x2="12" y2="19"></line>
+                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                    </svg>
+                </a>
+            {% endif %}
+        </div>
+    </main>
+    {% include 'theme_toggle.html' %}
+</body>
+</html>

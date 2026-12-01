@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Settings</title>
+    {% include 'theme_head.html' %}
+    <style>
+        /* No travelling border glow on the settings widgets */
+        .settings-group::before, .settings-group::after { content: none !important; animation: none !important; }
+    </style>
+</head>
+<body>
+    {% include 'page_effects.html' %}
+    {% include 'navbar.html' %}
+
+    <main class="settings-main">
+        <section class="settings-hero">
+            <div class="settings-avatar">{{ username[0]|upper }}</div>
+            <div class="settings-hero-text">
+                <h2>Account Settings</h2>
+                <p class="muted">Manage your profile, security and account — changes take effect immediately.</p>
+            </div>
+            <span class="status-pill {{ 'status-ok' if email_verified else 'status-warn' }}">
+                {{ 'Email verified' if email_verified else 'Email not verified' }}
+            </span>
+            {% if not email_verified %}
+                <a href="{{ url_for('verify_code') }}" class="btn btn-sm btn-primary">Enter code</a>
+            {% endif %}
+        </section>
+
+        {% include '_flash.html' %}
+
+        <div class="settings-page">
+            <section class="settings-group">
+                <header class="settings-group-head">
+                    <span>Profile</span><span class="settings-step">01</span>
+                </header>
+
+                <div class="settings-row">
+                    <div class="settings-row-info">
+                        <span class="settings-row-icon">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>
+                            </svg>
+                        </span>
+                        <div>
+                            <h3>Username</h3>
+                            <p>Your unique login name.</p>
+                        </div>
+                    </div>
+                    <form class="settings-row-form" method="POST">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <input type="hidden" name="action" value="username">
+                        <input type="text" name="username" value="{{ username }}"
+                               minlength="3" maxlength="32" required autocomplete="username"
+                               aria-label="Username">
+                        <button type="submit" class="btn btn-sm btn-primary">Save</button>
+                    </form>
+                </div>
+
+                <div class="settings-row">
+                    <div class="settings-row-info">
+                        <span class="settings-row-icon">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>
+                            </svg>
+                        </span>
+                        <div>
+                            <h3>Email address</h3>
+                            <p>A new verification link will be sent.</p>
+                        </div>
+                    </div>
+                    <form class="settings-row-form" method="POST">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <input type="hidden" name="action" value="email">
+                        <input type="email" name="email" value="{{ current_email or '' }}"
+                               required autocomplete="email" aria-label="Email address">
+                        <button type="submit" class="btn btn-sm btn-secondary">Save</button>
+                    </form>
+                </div>
+            </section>
+
+            <section class="settings-group">
+                <header class="settings-group-head">
+                    <span>Security</span><span class="settings-step">02</span>
+                </header>
+
+                <div class="settings-row settings-row-stack">
+                    <div class="settings-row-info">
+                        <span class="settings-row-icon">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>
+                            </svg>
+                        </span>
+                        <div>
+                            <h3>Password</h3>
+                            <p>At least 12 characters, at most 72 bytes.</p>
+                        </div>
+                    </div>
+                    <form class="settings-row-form settings-form-grid" method="POST">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <input type="hidden" name="action" value="password">
+                        <div class="form-group">
+                            <label for="current_password">Current password</label>
+                            <input type="password" id="current_password" name="current_password"
+                                   required autocomplete="current-password">
+                        </div>
+                        <div class="form-group">
+                            <label for="new_password">New password</label>
+                            <input type="password" id="new_password" name="new_password"
+                                   minlength="12" maxlength="72" required autocomplete="new-password">
+                        </div>
+                        <div class="form-group">
+                            <label for="confirm_password">Confirm new password</label>
+                            <input type="password" id="confirm_password" name="confirm_password"
+                                   minlength="12" maxlength="72" required autocomplete="new-password">
+                        </div>
+                        <button type="submit" class="btn btn-sm btn-primary">Change password</button>
+                    </form>
+                </div>
+            </section>
+
+            <section class="settings-group danger-group">
+                <header class="settings-group-head">
+                    <span>Delete account</span><span class="settings-step">03</span>
+                </header>
+
+                <div class="settings-row settings-row-stack">
+                    <div class="settings-row-info">
+                        <span class="settings-row-icon">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/>
+                            </svg>
+                        </span>
+                        <div>
+                            <h3>Delete your account</h3>
+                            <p>We'll email a confirmation link to <strong>{{ current_email }}</strong>. Nothing is deleted until you open it.</p>
+                        </div>
+                    </div>
+                    <form class="settings-row-form" method="POST"
+                          onsubmit="return confirm('Send a deletion confirmation link to your email?');">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <input type="hidden" name="action" value="delete">
+                        <input type="text" name="confirmation" placeholder="Type {{ username }} to continue"
+                               required autocomplete="off" aria-label="Type username to continue">
+                        <button type="submit" class="btn btn-sm btn-danger">Send deletion link</button>
+                    </form>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    {% include 'theme_toggle.html' %}
+</body>
+</html>

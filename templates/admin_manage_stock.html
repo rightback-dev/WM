@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Manage {{ product.name }}</title>
+    {% include 'theme_head.html' %}
+    </head>
+<body>
+    {% include 'page_effects.html' %}
+    {% include 'navbar.html' %}
+    <div class="container-compile card" style="max-width: 600px;">
+        <h2>Manage: {{ product.name }}</h2>
+        <p style="text-align:center; color:#64748b;">Depot: {{ depot.name }} | Current Stock: <strong>{{ product.quantity }}</strong> | Price: <strong>€{{ "%.2f"|format(product.price) }}</strong></p>
+        
+        {% include '_flash.html' %}
+
+        <div class="action-box">
+            <h4>Add Stock</h4>
+            <form method="POST">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="action" value="add">
+                <input type="number" name="amount" min="1" value="10" required style="flex:1; padding:10px;">
+                <button type="submit" class="btn btn-primary" style="width:auto; margin:0; padding:10px 20px;">Add</button>
+            </form>
+        </div>
+
+        <div class="action-box">
+            <h4>Remove Stock</h4>
+            <form method="POST">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="action" value="remove">
+                <input type="number" name="amount" min="1" value="5" required style="flex:1; padding:10px;">
+                <button type="submit" class="btn btn-danger" style="width:auto; margin:0; padding:10px 20px;">Remove</button>
+            </form>
+        </div>
+
+        <div class="action-box">
+            <h4>Change Catalogue Price</h4>
+            <form method="POST">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="action" value="price">
+                <input type="number" name="new_price" step="0.01" min="0.01" value="{{ product.price }}" required style="flex:1; padding:10px;">
+                <button type="submit" class="btn btn-primary" style="width:auto; margin:0; padding:10px 20px;">Update</button>
+            </form>
+        </div>
+
+        <hr style="margin: 25px 0; border: none; border-top: 1px solid #e2e8f0;">
+        
+        <form method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="action" value="delete">
+            <button type="submit" class="btn btn-danger" style="width:100%;" 
+                onclick="return confirm('Are you sure you want to completely remove this product from the depot?');">
+                Delete from Depot
+            </button>
+        </form>
+
+        <a href="{{ url_for('depot_detail', depot_id=depot_id) }}" class="btn btn-primary">Back to Depot</a>
+    </div>
+    {% include 'theme_toggle.html' %}
+</body>
+</html>

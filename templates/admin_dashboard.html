@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard</title>
+
+    {% include 'theme_head.html' %}
+    </head>
+<body>
+    {% include 'page_effects.html' %}
+    {% include 'navbar.html' %}
+
+    <main class="admin-main">
+        <div class="admin-head">
+            <h2>All purchases</h2>
+        </div>
+
+        {% include '_flash.html' %}
+
+        <!-- FILTERS -->
+        <section class="filter-panel">
+            <div class="filter-panel-head">
+                <span class="filter-panel-icon">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M4 6h16M7 12h10M10 18h4"/>
+                    </svg>
+                </span>
+                <div>
+                    <div class="filter-panel-title">Filters</div>
+                    <div class="filter-panel-subtitle">Search across all purchases</div>
+                </div>
+            </div>
+            <form action="{{ url_for('admin_dashboard') }}" method="GET" class="filters">
+            <div class="form-group">
+                <label for="owner">Owner</label>
+                <select name="owner" id="owner">
+                    <option value="">All users</option>
+                    {% for u in users %}
+                        <option value="{{ u.id }}" {% if filters.owner == u.id|string %}selected{% endif %}>{{ u.username }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="purchase_id">ID</label>
+                <input type="number" min="1" id="purchase_id" name="purchase_id"
+                       value="{{ filters.purchase_id }}" placeholder="e.g. 12" autocomplete="off">
+            </div>
+
+            <div class="form-group">
+                <label for="category">Category</label>
+                <select name="category" id="category">
+                    <option value="">All</option>
+                    {% for category in categories %}
+                        <option value="{{ category }}" {% if filters.category == category %}selected{% endif %}>{{ category }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="product">Product contains</label>
+                <input type="text" id="product" name="product" maxlength="32"
+                       value="{{ filters.product }}" placeholder="e.g. milk" autocomplete="off">
+            </div>
+
+            <div class="form-group">
+                <label for="min_price">Min price</label>
+                <input type="number" step="0.01" min="0" id="min_price" name="min_price" value="{{ filters.min_price }}">
+            </div>
+
+            <div class="form-group">
+                <label for="max_price">Max price</label>
+                <input type="number" step="0.01" min="0" id="max_price" name="max_price" value="{{ filters.max_price }}">
+            </div>
+
+            <div class="form-group">
+                <label for="date_from">From date</label>
+                <input type="date" id="date_from" name="date_from" value="{{ filters.date_from }}">
+            </div>
+
+            <div class="form-group">
+                <label for="date_to">To date</label>
+                <input type="date" id="date_to" name="date_to" value="{{ filters.date_to }}">
+            </div>
+
+            <div class="filter-actions">
+                <button type="submit" class="btn btn-primary">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                    Search
+                </button>
+                <a href="{{ url_for('admin_dashboard') }}" class="btn btn-secondary">Clear filters</a>
+            </div>
+            </form>
+        </section>
+
+        <p class="summary">{{ total }} purchase{{ '' if total == 1 else 's' }} found</p>
+
+        {% macro sort_link(key, label) %}
+            {% set new_dir = 'asc' if (sort == key and direction == 'desc') else 'desc' %}
+            <a href="{{ url_for('admin_dashboard', **dict(request.args.to_dict(), sort=key, dir=new_dir, page=1)) }}">
+                {{ label }}{% if sort == key %} {{ '▲' if direction == 'asc' else '▼' }}{% endif %}
+            </a>
+        {% endmacro %}
+
+        <div class="table-wrap">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>{{ sort_link('id', 'ID') }}</th>
+                        <th>{{ sort_link('product', 'Product') }}</th>
+                        <th>{{ sort_link('category', 'Category') }}</th>
+                        <th class="num">{{ sort_link('price', 'Price') }}</th>
+                        <th>{{ sort_link('date', 'Date') }}</th>
+                        <th>{{ sort_link('owner', 'Owner') }}</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for row in rows %}
+                    <tr>
+                        <td>{{ row.id }}</td>
+                        <td>{{ row.product }}</td>
+                        <td>{{ row.category }}</td>
+                        <td class="num">€{{ "%.2f"|format(row.price) }}</td>
+                        <td>{{ row.purchase_date }}</td>
+                        <td>
+                            {{ row.owner }}
+                        </td>
+                        <td>
+                            <div class="row-actions">
+                                <a class="btn btn-primary" href="{{ url_for('admin_edit_purchase', purchase_id=row.id) }}">Edit</a>
+                                <form method="POST" action="{{ url_for('admin_delete_purchase', purchase_id=row.id) }}"
+                                      data-msg="Delete purchase {{ row.id }}? This cannot be undone."
+                                      onsubmit="return confirm(this.dataset.msg);">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <button type="submit" class="btn btn-danger">Delete</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="7" style="text-align:center; color:#68738a;">No purchases match these filters.</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% if pages > 1 %}
+        <div class="pagination">
+            <a class="btn btn-secondary {% if page <= 1 %}disabled{% endif %}"
+               href="{{ url_for('admin_dashboard', **dict(request.args.to_dict(), page=page-1)) }}">← Prev</a>
+            <span>Page {{ page }} of {{ pages }}</span>
+            <a class="btn btn-secondary {% if page >= pages %}disabled{% endif %}"
+               href="{{ url_for('admin_dashboard', **dict(request.args.to_dict(), page=page+1)) }}">Next →</a>
+        </div>
+        {% endif %}
+    </main>
+    {% include 'theme_toggle.html' %}
+</body>
+</html>

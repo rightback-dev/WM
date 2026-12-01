@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verify email</title>
+    {% include 'theme_head.html' %}
+</head>
+<body class="centered-page centered-layout">
+    {% include 'page_effects.html' %}
+    <div class="card">
+        {% if site_logo %}
+            <img src="{{ site_logo }}" alt="Website logo" class="login-image">
+        {% endif %}
+
+        <h2>Verify your email</h2>
+        <p class="muted" style="text-align:center;">
+            Enter the 6-digit code we sent to your email address.
+        </p>
+
+        {% if error %}
+            <p id="error-message">{{ error }}</p>
+        {% endif %}
+
+        <form action="{{ url_for('verify_code') }}" method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="form-group">
+                <label for="username">Username</label>
+                <input type="text" id="username" name="username"
+                       required autocomplete="username">
+            </div>
+            <div class="form-group">
+                <label for="code">Verification code</label>
+                <input type="text" id="code" name="code" inputmode="numeric"
+                       pattern="[0-9]{6}" maxlength="6" minlength="6"
+                       placeholder="000000" required autocomplete="one-time-code">
+            </div>
+            <button type="submit" class="btn btn-primary">Verify account</button>
+        </form>
+
+        <form action="{{ url_for('verify_code') }}" method="POST" style="margin-top: 14px;">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="action" value="resend">
+            <div class="form-group">
+                <label for="resend_username">Need a new code? Enter your username</label>
+                <input type="text" id="resend_username" name="username"
+                       required autocomplete="username">
+            </div>
+            <button type="submit" class="btn btn-secondary">Resend code</button>
+        </form>
+
+        <p class="link"><a href="{{ url_for('login') }}">Back to login</a></p>
+    </div>
+
+    {% include 'theme_toggle.html' %}
+</body>
+</html>

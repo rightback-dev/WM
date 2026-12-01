@@ -1,0 +1,8 @@
+# Notes directory
+local-notes/
+Info_Web/
+.env
+venv/
+audit/
+AGENTS.md
+.info/

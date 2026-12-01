@@ -1,0 +1,8 @@
+Flask>=3.0
+Flask-Mail
+Flask-WTF
+itsdangerous
+email-validator
+PyMySQL
+bcrypt
+python-dotenv

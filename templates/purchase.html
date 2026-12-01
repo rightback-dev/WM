@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order</title>
+
+    {% include 'theme_head.html' %}
+    </head>
+<body>
+    {% include 'navbar.html' %}
+
+    <main style="max-width: 1300px; margin: 30px auto; padding: 0 20px;">
+        <div class="container-compile">
+            <h2>Finalize Order</h2>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <p id="{{ 'error-message' if category == 'error' else 'success-message' }}">
+                            {{ message }}
+                        </p>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <form action="{{ url_for('purchase') }}" method="POST">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                <!-- 1. Owner (Locked to current user) -->
+                <div class="form-group">
+                    <label for="owner_display">Owner</label>
+                    <input type="text" id="owner_display" 
+                           value="{{ username }}" readonly 
+                           style="background-color: #f3f4f6; cursor: not-allowed; color: #68738a;">
+                    <!-- Hidden input passes the actual ID securely -->
+                    <input type="hidden" id="owner_id" name="owner_id" value="{{ users[0].id }}">
+                </div>
+
+                <!-- 2. Depot (Locked) -->
+                <div class="form-group">
+                    <label for="depot_id">Depot</label>
+                    <select id="depot_id" name="depot_id" required 
+                            style="background-color: #f3f4f6; cursor: not-allowed; pointer-events: none; color: #68738a;">
+                        {% for d in depots %}
+                            <option value="{{ d.id }}" {% if preselected_depot and d.id|string == preselected_depot|string %}selected{% endif %}>
+                                {{ d.name }} ({{ d.city }})
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <!-- 3. Product (Locked) -->
+                <div class="form-group">
+                    <label for="product_id">Product</label>
+                    <select id="product_id" name="product_id" required 
+                            style="background-color: #f3f4f6; cursor: not-allowed; pointer-events: none; color: #68738a;">
+                        {% for p in products %}
+                            <option value="{{ p.id }}" 
+                                data-depot="{{ p.depot_id }}"
+                                data-price="{{ '%.2f'|format(p.price) }}"
+                                data-stock="{{ p.stock }}"
+                                {% if preselected_product and p.id|string == preselected_product|string %}selected{% endif %}>
+                                {{ p.name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <!-- 4. Quantity -->
+                <div class="input-group">
+                    <label for="quantity">Quantity</label>
+                    <input type="number" id="quantity" name="quantity" min="1" value="1" required>
+                    <small id="stock-note" style="color:#68738a;"></small>
+                </div>
+
+                <!-- 5. Price (Auto-filled and locked) -->
+                <div class="input-group">
+                    <label for="price_display">Unit Price (€)</label>
+                    <input type="text" id="price_display" readonly 
+                           style="background-color: #f3f4f6; cursor: not-allowed; color: #68738a;" 
+                           placeholder="—">
+                </div>
+
+                <!-- 6. Total Price (Calculated Live) -->
+                <div class="input-group">
+                    <label for="total_display" style="color: #5b5ce2; font-weight: bold;">Total Price (€)</label>
+                    <input type="text" id="total_display" readonly 
+                           style="background-color: #f0fdf4; color: #166534; font-weight: bold; font-size: 1.1rem; border-color: #bbf7d0; cursor: not-allowed;" 
+                           placeholder="—">
+                </div>
+
+                <!-- 7. Date (Auto-filled and locked) -->
+                <div class="input-group">
+                    <label for="purchase_date">Purchase date</label>
+                    <input type="date" id="purchase_date" name="purchase_date" 
+                           value="{{ today }}" readonly required 
+                           style="background-color: #f3f4f6; cursor: not-allowed;">
+                    <small style="color:#68738a;">Automatically set to today's date.</small>
+                </div>
+
+                <div style="display:flex; gap:15px; margin-top:20px;">
+                    <button type="submit" class="btn btn-primary" style="flex:2;margin-top:0;">Add Order</button>
+                    {% if request.args.get('depot') %}
+                        <a href="{{ url_for('depot_detail', depot_id=request.args.get('depot')) }}" class="btn btn-danger" style="flex:2;margin-top:0;">Back</a>
+                    {% else %}
+                        <a href="{{ url_for('depots') }}" class="btn btn-danger" style="flex:2;margin-top:0;">Back</a>
+                    {% endif %}
+                </div>
+            </form>
+        </div>
+    </main>
+
+    <script>
+        const depotSelect = document.getElementById('depot_id');
+        const productSelect = document.getElementById('product_id');
+        const priceDisplay = document.getElementById('price_display');
+        const quantityInput = document.getElementById('quantity');
+        const stockNote = document.getElementById('stock-note');
+        
+        // Save the original options in memory
+        const originalProductOptions = Array.from(productSelect.options).filter(opt => opt.value !== "");
+
+        // Helper function to filter products based on depot
+        function filterProducts(selectedDepot) {
+            productSelect.innerHTML = '<option value="" disabled selected>— choose a product —</option>';
+            productSelect.disabled = false;
+            priceDisplay.value = '';
+            quantityInput.value = 1;
+            quantityInput.removeAttribute('max');
+            stockNote.textContent = '';
+
+            let found = 0;
+            originalProductOptions.forEach(option => {
+                if (option.dataset.depot === selectedDepot) {
+                    const newOpt = document.createElement('option');
+                    newOpt.value = option.value;
+                    newOpt.dataset.price = option.dataset.price;
+                    newOpt.dataset.stock = option.dataset.stock;
+                    newOpt.innerHTML = option.innerHTML;
+                    productSelect.appendChild(newOpt);
+                    found++;
+                }
+            });
+
+            if (found === 0) {
+                productSelect.innerHTML = '<option value="" disabled selected>— no products in this depot —</option>';
+                productSelect.disabled = true;
+            }
+        }
+
+        // Calulate Total Price based on Quantity and Unit Price
+        function updateTotalPrice() {
+            const unitPrice = parseFloat(priceDisplay.value.replace('€', '').trim());
+            const quantity = parseInt(quantityInput.value) || 0;
+            const totalDisplay = document.getElementById('total_display');
+
+            if (!isNaN(unitPrice) && quantity > 0) {
+                totalDisplay.value = `€ ${(unitPrice * quantity).toFixed(2)}`;
+            } else {
+                totalDisplay.value = '—';
+            }
+        }
+        
+        // Update Price and Stock when a product is selected
+        function updateProductDetails() {
+            const selectedOption = productSelect.options[productSelect.selectedIndex];
+            if (selectedOption && selectedOption.value) {
+                const price = selectedOption.dataset.price;
+                const stock = selectedOption.dataset.stock;
+                
+                priceDisplay.value = `€ ${price}`;
+                quantityInput.max = stock;
+                quantityInput.value = 1;
+                stockNote.textContent = `Available: ${stock} units. Max order: ${stock}`;
+                
+                updateTotalPrice(); 
+            }
+        }
+
+        // 1. Filter Products when Depot changes
+        depotSelect.addEventListener('change', function() {
+            filterProducts(this.value);
+        });
+
+        // 2. Auto-fill Price and update Quantity Max when Product changes
+        productSelect.addEventListener('change', updateProductDetails);
+        
+        // 3. Enforce max quantity dynamically
+        quantityInput.addEventListener('input', function() {
+            const max = parseInt(this.max);
+            if (max && parseInt(this.value) > max) this.value = max;
+            if (parseInt(this.value) < 1) this.value = 1;
+            
+            updateTotalPrice(); 
+        });
+
+        // 4. AUTO-SELECT FROM URL PARAMETERS (Cart Click)
+        // Get values from Python/Jinja
+        const preDepot = "{{ preselected_depot or '' }}";
+        const preProduct = "{{ preselected_product or '' }}";
+
+        if (preDepot) {
+            depotSelect.value = preDepot;
+            filterProducts(preDepot); // Trigger the JS filter manually
+
+            if (preProduct) {
+                productSelect.value = preProduct;
+                updateProductDetails(); // Trigger the price/stock update manually
+            }
+        }
+    </script>
+    {% include 'theme_toggle.html' %}
+</body>
+</html>

@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Depots</title>
+
+    {% include 'theme_head.html' %}
+    </head>
+<body>
+    {% include 'page_effects.html' %}
+    {% include 'navbar.html' %}
+
+     <main style="max-width: 1300px; margin: 30px auto; padding: 0 20px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px;">
+            <h2 style="text-align:left; margin: 0;">Depots</h2>
+            
+            <!-- Search Bar -->
+            <form method="GET" action="{{ url_for('depots') }}" style="display: flex; gap: 10px; max-width: 400px; width: 100%;">
+                <input type="text" name="q" value="{{ search_query }}" placeholder="Search for a product (e.g. Milk)..." 
+                       style="flex: 1; padding: 10px; border-radius: 8px; border: 1px solid #cbd5e1;">
+                <button type="submit" class="btn btn-primary" style="width: auto; padding: 10px 20px; margin: 0;">Search</button>
+                {% if search_query %}
+                    <a href="{{ url_for('depots') }}" class="btn btn-secondary" style="width: auto; padding: 10px 20px; margin: 0;">Clear</a>
+                {% endif %}
+            </form>
+        </div>
+
+        {% include '_flash.html' %}
+
+        {% if search_query %}
+            <p style="color: #64748b; margin-top: 15px;">
+                Showing depots that contain: <strong>{{ search_query }}</strong>
+            </p>
+        {% endif %}
+
+        <div class="depot-grid" style="margin-top: 20px;">
+            {% if depots %}
+                {% for d in depots %}
+                    <a class="depot-card" href="{{ url_for('depot_detail', depot_id=d.id) }}">
+                        <h3>{{ d.name }}</h3>
+                        <p class="depot-city">{{ d.city }}</p>
+                        <p class="depot-meta">
+                            {{ d.products }} product{{ '' if d.products == 1 else 's' }} in stock
+                        </p>
+                        <span class="depot-cta">Browse &rarr;</span>
+                    </a>
+                {% endfor %}
+            {% else %}
+                <div style="grid-column: 1 / -1; text-align: center; padding: 40px; color: #64748b;">
+                    <p style="font-size: 1.1rem;">No depots found containing "{{ search_query }}".</p>
+                </div>
+            {% endif %}
+
+            <!-- Admin: Add Depot Card (Only show if not searching) -->
+            {% if is_admin and not search_query %}
+                <a href="{{ url_for('create_depot_view') }}" class="add-card" title="Add new Depot">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="12" y1="5" x2="12" y2="19"></line>
+                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                    </svg>
+                </a>
+            {% endif %}
+        </div>
+    </main>
+    {% include 'theme_toggle.html' %}
+</body>
+</html>

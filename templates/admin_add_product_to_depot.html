@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Add Product to {{ depot.name }}</title>
+    {% include 'theme_head.html' %}
+    </head>
+<body>
+    {% include 'page_effects.html' %}
+    {% include 'navbar.html' %}
+
+    <div class="container-compile card" style="max-width: 600px;">
+        <h2>Add Product to {{ depot.name }}</h2>
+        {% include '_flash.html' %}
+        
+        <form method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <!-- Choice: New or Existing -->
+            <div class="form-group">
+                <label>Product Type</label>
+                <div class="toggle-group">
+                    <input type="radio" id="type_existing" name="product_type" value="existing" checked onchange="toggleForm()">
+                    <label for="type_existing">Existing Product</label>
+
+                    <input type="radio" id="type_new" name="product_type" value="new" onchange="toggleForm()">
+                    <label for="type_new">New Product</label>
+                </div>
+            </div>
+
+            <!-- Existing Product Fields -->
+            <div id="existing-fields">
+                <div class="form-group">
+                    <label for="product_id">Select Product</label>
+                    <select id="product_id" name="product_id" onchange="fillExistingPrice()">
+                        <option value="" disabled selected>— choose a product —</option>
+                        {% for p in products %}
+                            <option value="{{ p.id }}" data-price="{{ '%.2f'|format(p.price) }}">
+                                {{ p.name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="existing_price">Current Catalogue Price (€)</label>
+                    <input type="number" id="existing_price" name="existing_price" step="0.01" min="0.01" placeholder="e.g. 2.50">
+                    <small style="color:#68738a;">Editing this will update the price for all orders of this product.</small>
+                </div>
+            </div>
+
+            <!-- New Product Fields (Hidden by default) -->
+            <div id="new-fields" style="display: none;">
+                <div class="form-group">
+                    <label for="new_name">Product Name</label>
+                    <input type="text" id="new_name" name="new_name" maxlength="32" placeholder="e.g. Fresh Apples">
+                </div>
+                <div class="form-group">
+                    <label for="new_category">Category</label>
+                    <select id="new_category" name="new_category">
+                        <option value="" disabled selected>— choose a category —</option>
+                        {% for c in categories %}
+                            <option value="{{ c }}">{{ c }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="new_price">Price (€)</label>
+                    <input type="number" id="new_price" name="new_price" step="0.01" min="0.01" placeholder="e.g. 2.50">
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label for="quantity">Initial Stock Quantity</label>
+                <input type="number" id="quantity" name="quantity" min="1" value="10" required>
+                <small style="color:#68738a;">If the product is already in this depot, this amount will be added to the existing stock.</small>
+            </div>
+            
+            <div style="display:flex; gap:15px; margin-top:20px;">
+                <button type="submit" class="btn btn-primary" style="flex:2;margin-top:0;">Add to Stock</button>
+                <a href="{{ url_for('depot_detail', depot_id=depot.id) }}" class="btn btn-danger" style="flex:2;margin-top:0;">Cancel</a>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        // Fill the price when an existing product is selected
+        function fillExistingPrice() {
+            const select = document.getElementById('product_id');
+            const priceInput = document.getElementById('existing_price');
+            const selectedOption = select.options[select.selectedIndex];
+            
+            if (selectedOption && selectedOption.value) {
+                priceInput.value = selectedOption.dataset.price;
+            } else {
+                priceInput.value = '';
+            }
+        }
+
+        function toggleForm() {
+            const type = document.querySelector('input[name="product_type"]:checked').value;
+            const existingFields = document.getElementById('existing-fields');
+            const newFields = document.getElementById('new-fields');
+
+            if (type === 'new') {
+                existingFields.style.display = 'none';
+                newFields.style.display = 'block';
+                
+                // Set required attributes
+                document.getElementById('product_id').removeAttribute('required');
+                document.getElementById('new_name').setAttribute('required', '');
+                document.getElementById('new_category').setAttribute('required', '');
+                document.getElementById('new_price').setAttribute('required', '');
+            } else {
+                existingFields.style.display = 'block';
+                newFields.style.display = 'none';
+                
+                // Set required attributes
+                document.getElementById('product_id').setAttribute('required', '');
+                document.getElementById('new_name').removeAttribute('required');
+                document.getElementById('new_category').removeAttribute('required');
+                document.getElementById('new_price').removeAttribute('required');
+            }
+        }
+    </script>
+    {% include 'theme_toggle.html' %}
+</body>
+</html>

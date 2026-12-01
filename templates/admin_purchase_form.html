@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ 'Edit' if mode == 'edit' else 'Add' }} purchase</title>
+
+    {% include 'theme_head.html' %}
+    </head>
+<body>
+    {% include 'page_effects.html' %}
+    {% include 'navbar.html' %}
+
+    <main class="admin-main">
+        <div class="container-compile card-form">
+            <h2>{% if mode == 'edit' %}Edit purchase {{ purchase_id }}{% else %}Add purchase{% endif %}</h2>
+
+            {% include '_flash.html' %}
+
+            <form method="POST"
+                  action="{% if mode == 'edit' %}{{ url_for('admin_edit_purchase', purchase_id=purchase_id) }}{% else %}{{ url_for('admin_add_purchase_view') }}{% endif %}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                <div class="form-group">
+                    <label for="owner_id">Owner</label>
+                    <select id="owner_id" name="owner_id" required>
+                        <option value="">— choose a user —</option>
+                        {% for u in users %}
+                            <option value="{{ u.id }}" {% if purchase.owner_id == u.id %}selected{% endif %}>{{ u.username }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="product_name">Product name</label>
+                    <input type="text" id="product_name" name="product_name" maxlength="32" required
+                           value="{{ purchase.product or '' }}" autocomplete="off">
+                </div>
+
+                <div class="form-group">
+                    <label for="category">Category</label>
+                    <select id="category" name="category" required>
+                        <option value="">— choose a category —</option>
+                        {% for category in categories %}
+                            <option value="{{ category }}" {% if purchase.category == category %}selected{% endif %}>{{ category }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="purchase_date">Purchase date</label>
+                    <input type="date" id="purchase_date" name="purchase_date" min="2000-01-01" required
+                           value="{{ purchase.purchase_date or '' }}">
+                </div>
+
+                <div class="form-group">
+                    <label for="price">Price (€)</label>
+                    <input type="number" id="price" name="price" step="0.01" min="0.01" max="99999999.99" required
+                           value="{{ purchase.price if purchase.price is not none else '' }}">
+                    <small style="color:#68738a;">This is the product's catalogue price: changing it affects every order of this product.</small>
+                </div>
+
+                <div style="display: flex; gap: 15px; margin-top: 10px;">
+                    <button type="submit" class="btn btn-primary" style="flex: 2; margin-top: 0;">
+                        {{ 'Save changes' if mode == 'edit' else 'Add' }}
+                    </button>
+                    <a href="{{ url_for('admin_dashboard') }}" class="btn btn-danger" style="flex: 2; margin-top: 0;">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </main>
+    {% include 'theme_toggle.html' %}
+</body>
+</html>

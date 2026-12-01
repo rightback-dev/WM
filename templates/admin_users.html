@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Users</title>
+
+    {% include 'theme_head.html' %}
+    </head>
+<body>
+    {% include 'page_effects.html' %}
+    {% include 'navbar.html' %}
+
+    <main class="admin-main">
+        <div class="admin-head">
+            <h2>Users</h2>
+        </div>
+
+        {% include '_flash.html' %}
+
+        <div class="table-wrap">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>Username</th>
+                        <th>Email</th>
+                        <th>Verified</th>
+                        <th>Role</th>
+                        <th class="num">Purchases</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for u in users %}
+                    <tr>
+                        <td>{{ u.username }}{% if u.id == me %} <span class="badge badge-user">you</span>{% endif %}</td>
+                        <td>{{ u.email or '—' }}</td>
+                        <td>
+                            {% if u.email_verified %}<span class="badge badge-ok">Yes</span>
+                            {% else %}<span class="badge badge-warn">No</span>{% endif %}
+                        </td>
+                        <td><span class="badge {{ 'badge-admin' if u.role == 'admin' else 'badge-user' }}">{{ u.role }}</span></td>
+                        <td class="num">
+                            <a href="{{ url_for('admin_dashboard', owner=u.id) }}">{{ u.purchases }}</a>
+                        </td>
+                        <td>
+                            {% if u.id != me %}
+                            <div class="row-actions">
+                                <form method="POST" action="{{ url_for('admin_change_role', user_id=u.id) }}" class="row-actions">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <select name="role" aria-label="Role for {{ u.username }}">
+                                        {% for r in roles %}
+                                            <option value="{{ r }}" {% if u.role == r %}selected{% endif %}>{{ r }}</option>
+                                        {% endfor %}
+                                    </select>
+                                    <button type="submit" class="btn btn-primary">Save</button>
+                                </form>
+                                <form method="POST" action="{{ url_for('admin_delete_user', user_id=u.id) }}"
+                                      data-msg="Delete user {{ u.username }} AND all of their {{ u.purchases }} purchases?"
+                                      onsubmit="return confirm(this.dataset.msg);">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <button type="submit" class="btn btn-danger">Delete</button>
+                                </form>
+                            </div>
+                            {% else %}
+                                <span style="color:#68738a;">—</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </main>
+    {% include 'theme_toggle.html' %}
+</body>
+</html>

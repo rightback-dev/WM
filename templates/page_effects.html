@@ -1,0 +1,276 @@
+{# Shared page effects: animated background + card animations.
+   Include once, right after <body>:  {% include 'page_effects.html' %} #}
+<style>
+    :root {
+        --anim-accent: var(--primary, #6062e8);
+        --anim-ease: cubic-bezier(.22, 1, .36, 1);
+        --anim-spring: cubic-bezier(.34, 1.56, .64, 1);
+    }
+
+    /* ---------- Background: orbs + floating shapes ---------- */
+    .bg-orbs, .bg-floaters {
+        position: fixed; inset: 0; overflow: hidden;
+        pointer-events: none; z-index: -1;
+    }
+    .bg-orbs span {
+        position: absolute; border-radius: 50%;
+        background: var(--anim-accent); filter: blur(70px);
+        opacity: .22; animation: orb-float 16s ease-in-out infinite;
+    }
+    .bg-orbs span:nth-child(1) { width: 340px; height: 340px; top: -90px; left: -90px; }
+    .bg-orbs span:nth-child(2) { width: 280px; height: 280px; bottom: -80px; right: -60px; animation-delay: -5s; animation-duration: 19s; }
+    .bg-orbs span:nth-child(3) { width: 200px; height: 200px; top: 55%; left: 62%; animation-delay: -9s; animation-duration: 22s; opacity: .15; }
+    @keyframes orb-float {
+        0%, 100% { transform: translate(0, 0) scale(1); }
+        33%      { transform: translate(40px, 30px) scale(1.08); }
+        66%      { transform: translate(-30px, 50px) scale(.94); }
+    }
+
+    .bg-floaters span {
+        position: absolute; bottom: -80px; left: var(--x);
+        width: var(--s); height: var(--s);
+        border: 2px solid var(--anim-accent);
+        border-radius: var(--r, 50%);
+        opacity: 0;
+        animation: float-up var(--d) linear var(--delay) infinite;
+    }
+    .bg-floaters span:nth-child(3n)   { background: var(--anim-accent); border-color: transparent; }
+    .bg-floaters span:nth-child(4n+1) { --r: 22%; }
+    .bg-floaters span:nth-child(5n)   { --r: 0; border-width: 3px; }
+    @keyframes float-up {
+        0%   { transform: translate(0, 0) rotate(0deg) scale(.6); opacity: 0; }
+        10%  { opacity: .45; }
+        50%  { transform: translate(var(--sway), -55vh) rotate(180deg) scale(1); }
+        90%  { opacity: .35; }
+        100% { transform: translate(calc(var(--sway) * -1), -115vh) rotate(360deg) scale(.8); opacity: 0; }
+    }
+
+    /* ---------- Card entrance + travelling border glow ---------- */
+    .container-compile, .card-form, .centered-page > .card {
+        position: relative;
+        animation: card-in .7s var(--anim-ease) backwards;
+    }
+    @keyframes card-in {
+        from { opacity: 0; transform: translateY(28px) scale(.97); }
+        to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @property --border-angle { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+    .container-compile, .card-form, .centered-page > .card { isolation: isolate; }
+    .container-compile, .card-form, .centered-page > .card::before {
+        content: ""; position: absolute; inset: 0; padding: 2px;
+        border-radius: inherit;
+        background: conic-gradient(from var(--border-angle), transparent 0%, transparent 60%, var(--anim-accent) 85%, transparent 100%);
+        -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+        -webkit-mask-composite: xor;
+        mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+        mask-composite: exclude;
+        pointer-events: none;
+        animation: border-spin 4s linear infinite;
+    }
+    @keyframes border-spin { to { --border-angle: 360deg; } }
+
+    /* ---------- Staggered content ---------- */
+    :is(.container-compile, .card-form, .centered-page > .card) > :not(form),
+    :is(.container-compile, .card-form, .centered-page > .card) form > * {
+        animation-name: fade-up; animation-duration: .6s;
+        animation-timing-function: var(--anim-ease); animation-fill-mode: backwards;
+    }
+:is(.container-compile, .card-form, .centered-page > .card) > :nth-child(1):not(form) { animation-delay: 0.28s; }
+:is(.container-compile, .card-form, .centered-page > .card) > :nth-child(2):not(form) { animation-delay: 0.36s; }
+:is(.container-compile, .card-form, .centered-page > .card) > :nth-child(3):not(form) { animation-delay: 0.44s; }
+:is(.container-compile, .card-form, .centered-page > .card) > :nth-child(4):not(form) { animation-delay: 0.52s; }
+:is(.container-compile, .card-form, .centered-page > .card) > :nth-child(5):not(form) { animation-delay: 0.60s; }
+:is(.container-compile, .card-form, .centered-page > .card) > :nth-child(6):not(form) { animation-delay: 0.68s; }
+:is(.container-compile, .card-form, .centered-page > .card) > :nth-child(7):not(form) { animation-delay: 0.76s; }
+:is(.container-compile, .card-form, .centered-page > .card) > :nth-child(8):not(form) { animation-delay: 0.84s; }
+:is(.container-compile, .card-form, .centered-page > .card) form > :nth-child(1) { animation-delay: 0.32s; }
+:is(.container-compile, .card-form, .centered-page > .card) form > :nth-child(2) { animation-delay: 0.39s; }
+:is(.container-compile, .card-form, .centered-page > .card) form > :nth-child(3) { animation-delay: 0.46s; }
+:is(.container-compile, .card-form, .centered-page > .card) form > :nth-child(4) { animation-delay: 0.53s; }
+:is(.container-compile, .card-form, .centered-page > .card) form > :nth-child(5) { animation-delay: 0.60s; }
+:is(.container-compile, .card-form, .centered-page > .card) form > :nth-child(6) { animation-delay: 0.67s; }
+:is(.container-compile, .card-form, .centered-page > .card) form > :nth-child(7) { animation-delay: 0.74s; }
+:is(.container-compile, .card-form, .centered-page > .card) form > :nth-child(8) { animation-delay: 0.81s; }
+:is(.container-compile, .card-form, .centered-page > .card) form > :nth-child(9) { animation-delay: 0.88s; }
+:is(.container-compile, .card-form, .centered-page > .card) form > :nth-child(10) { animation-delay: 0.95s; }
+    @keyframes fade-up {
+        from { opacity: 0; transform: translateY(14px); }
+        to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ---------- Input focus feedback ---------- */
+    .form-group > label, .input-group > label { transition: color .25s ease, transform .25s var(--anim-ease); }
+    .form-group:focus-within > label, .input-group:focus-within > label {
+        color: var(--anim-accent); transform: translateX(3px);
+    }
+    :is(.container-compile, .card-form, .centered-page > .card) :is(input:not([type=radio]):not([type=checkbox]):not([type=hidden]), select) {
+        transition: box-shadow .25s ease, border-color .25s ease, transform .25s var(--anim-ease);
+    }
+    :is(.container-compile, .card-form, .centered-page > .card) :is(input:not([type=radio]):not([type=checkbox]):not([type=hidden]), select):focus {
+        outline: none; border-color: var(--anim-accent);
+        box-shadow: 0 0 0 4px rgba(96, 98, 232, .18); transform: translateY(-1px);
+    }
+
+    /* ---------- Buttons: lift, press, shine, ripple ---------- */
+    :is(.container-compile, .card-form, .centered-page > .card) .btn {
+        position: relative; overflow: hidden;
+        transition: transform .2s var(--anim-ease), box-shadow .2s ease;
+    }
+    :is(.container-compile, .card-form, .centered-page > .card) .btn:hover { transform: translateY(-2px); box-shadow: 0 10px 22px rgba(96, 98, 232, .3); }
+    :is(.container-compile, .card-form, .centered-page > .card) .btn:active { transform: translateY(0) scale(.98); }
+    :is(.container-compile, .card-form, .centered-page > .card) .btn::before {
+        content: ""; position: absolute; top: 0; left: -80%; width: 50%; height: 100%;
+        background: linear-gradient(120deg, transparent, rgba(255, 255, 255, .35), transparent);
+        transform: skewX(-20deg); pointer-events: none;
+    }
+    :is(.container-compile, .card-form, .centered-page > .card) .btn-primary::before { animation: idle-shine 5s ease-in-out 2s infinite; }
+    :is(.container-compile, .card-form, .centered-page > .card) .btn:hover::before { animation: shine .8s ease; }
+    @keyframes shine { to { left: 140%; } }
+    @keyframes idle-shine { 0%, 65% { left: -80%; } 100% { left: 140%; } }
+    .btn .ripple {
+        position: absolute; border-radius: 50%; background: rgba(255, 255, 255, .45);
+        transform: scale(0); animation: ripple .6s ease-out; pointer-events: none;
+    }
+    @keyframes ripple { to { transform: scale(4); opacity: 0; } }
+
+    /* ---------- Messages ---------- */
+    #error-message { animation: shake .5s cubic-bezier(.36, .07, .19, .97) both; }
+    @keyframes shake {
+        10%, 90% { transform: translateX(-2px); }
+        20%, 80% { transform: translateX(4px); }
+        30%, 50%, 70% { transform: translateX(-6px); }
+        40%, 60% { transform: translateX(6px); }
+    }
+
+    /* ================= Dashboards, tables, grids, settings ================= */
+
+    /* Page sections fade up one after another */
+    main > :not(.container-compile):not(.card-form):not(.confirm-card):not(.settings-page):not(.purchases-grid):not(.shop-grid):not(.depot-grid):not(script):not(style) {
+        animation: fade-up .6s var(--anim-ease) backwards;
+    }
+    main > :nth-child(1):not(.container-compile):not(.card-form) { animation-delay: 0.13s; }
+    main > :nth-child(2):not(.container-compile):not(.card-form) { animation-delay: 0.21s; }
+    main > :nth-child(3):not(.container-compile):not(.card-form) { animation-delay: 0.29s; }
+    main > :nth-child(4):not(.container-compile):not(.card-form) { animation-delay: 0.37s; }
+    main > :nth-child(5):not(.container-compile):not(.card-form) { animation-delay: 0.45s; }
+    main > :nth-child(6):not(.container-compile):not(.card-form) { animation-delay: 0.53s; }
+    main > :nth-child(7):not(.container-compile):not(.card-form) { animation-delay: 0.61s; }
+    main > :nth-child(8):not(.container-compile):not(.card-form) { animation-delay: 0.69s; }
+
+    /* Cards in grids pop in with a small stagger */
+    :is(.purchases-grid, .shop-grid, .depot-grid, .settings-page) > * {
+        animation: card-in .55s var(--anim-ease) backwards;
+        animation-delay: .9s;
+    }
+    :is(.purchases-grid, .shop-grid, .depot-grid, .settings-page) > :nth-child(1) { animation-delay: 0.21s; }
+    :is(.purchases-grid, .shop-grid, .depot-grid, .settings-page) > :nth-child(2) { animation-delay: 0.27s; }
+    :is(.purchases-grid, .shop-grid, .depot-grid, .settings-page) > :nth-child(3) { animation-delay: 0.33s; }
+    :is(.purchases-grid, .shop-grid, .depot-grid, .settings-page) > :nth-child(4) { animation-delay: 0.39s; }
+    :is(.purchases-grid, .shop-grid, .depot-grid, .settings-page) > :nth-child(5) { animation-delay: 0.45s; }
+    :is(.purchases-grid, .shop-grid, .depot-grid, .settings-page) > :nth-child(6) { animation-delay: 0.51s; }
+    :is(.purchases-grid, .shop-grid, .depot-grid, .settings-page) > :nth-child(7) { animation-delay: 0.57s; }
+    :is(.purchases-grid, .shop-grid, .depot-grid, .settings-page) > :nth-child(8) { animation-delay: 0.63s; }
+    :is(.purchases-grid, .shop-grid, .depot-grid, .settings-page) > :nth-child(9) { animation-delay: 0.69s; }
+    :is(.purchases-grid, .shop-grid, .depot-grid, .settings-page) > :nth-child(10) { animation-delay: 0.75s; }
+    :is(.purchases-grid, .shop-grid, .depot-grid, .settings-page) > :nth-child(11) { animation-delay: 0.81s; }
+    :is(.purchases-grid, .shop-grid, .depot-grid, .settings-page) > :nth-child(12) { animation-delay: 0.87s; }
+
+    /* Table rows slide in */
+    .admin-table tbody > tr {
+        animation: fade-up .5s var(--anim-ease) backwards;
+        animation-delay: .8s;
+    }
+    .admin-table tbody > tr:nth-child(1) { animation-delay: 0.34s; }
+    .admin-table tbody > tr:nth-child(2) { animation-delay: 0.38s; }
+    .admin-table tbody > tr:nth-child(3) { animation-delay: 0.42s; }
+    .admin-table tbody > tr:nth-child(4) { animation-delay: 0.46s; }
+    .admin-table tbody > tr:nth-child(5) { animation-delay: 0.50s; }
+    .admin-table tbody > tr:nth-child(6) { animation-delay: 0.54s; }
+    .admin-table tbody > tr:nth-child(7) { animation-delay: 0.58s; }
+    .admin-table tbody > tr:nth-child(8) { animation-delay: 0.62s; }
+    .admin-table tbody > tr:nth-child(9) { animation-delay: 0.66s; }
+    .admin-table tbody > tr:nth-child(10) { animation-delay: 0.70s; }
+    .admin-table tbody > tr:nth-child(11) { animation-delay: 0.74s; }
+    .admin-table tbody > tr:nth-child(12) { animation-delay: 0.78s; }
+
+    /* Travelling border glow on filter panels */
+    .filter-panel { position: relative; isolation: isolate; }
+    .filter-panel::before {
+        content: ""; position: absolute; inset: 0; padding: 2px;
+        border-radius: inherit;
+        background: conic-gradient(from var(--border-angle), transparent 0%, transparent 60%, var(--anim-accent) 85%, transparent 100%);
+        -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+        -webkit-mask-composite: xor;
+        mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+        mask-composite: exclude;
+        pointer-events: none;
+        animation: border-spin 4s linear infinite;
+    }
+
+    /* Logo on centered pages: pop in, then float */
+    .centered-page > .card > img.login-image {
+        animation: logo-pop .8s var(--anim-spring) .15s both, logo-float 4s ease-in-out 1s infinite;
+    }
+    @keyframes logo-pop {
+        from { opacity: 0; transform: scale(.4) rotate(-12deg); }
+        to   { opacity: 1; transform: scale(1) rotate(0); }
+    }
+    @keyframes logo-float {
+        0%, 100% { transform: translateY(0); }
+        50%      { transform: translateY(-6px); }
+    }
+
+    /* Inputs anywhere in the page content get the focus glow */
+    main :is(input:not([type=radio]):not([type=checkbox]):not([type=hidden]), select) {
+        transition: box-shadow .25s ease, border-color .25s ease, transform .25s var(--anim-ease);
+    }
+    main :is(input:not([type=radio]):not([type=checkbox]):not([type=hidden]), select):focus {
+        outline: none; border-color: var(--anim-accent);
+        box-shadow: 0 0 0 4px rgba(96, 98, 232, .18);
+    }
+
+    /* Buttons anywhere in the page content: lift, press, shine, ripple */
+    main .btn {
+        position: relative; overflow: hidden;
+        transition: transform .2s var(--anim-ease), box-shadow .2s ease;
+    }
+    main .btn:not(.disabled):hover { transform: translateY(-2px); box-shadow: 0 10px 22px rgba(96, 98, 232, .3); }
+    main .btn:not(.disabled):active { transform: translateY(0) scale(.98); }
+    main .btn::before {
+        content: ""; position: absolute; top: 0; left: -80%; width: 50%; height: 100%;
+        background: linear-gradient(120deg, transparent, rgba(255, 255, 255, .35), transparent);
+        transform: skewX(-20deg); pointer-events: none;
+    }
+    main .btn-primary::before { animation: idle-shine 5s ease-in-out 2s infinite; }
+    main .btn:not(.disabled):hover::before { animation: shine .8s ease; }
+
+    @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after {
+            animation-duration: .01ms !important;
+            animation-iteration-count: 1 !important;
+            transition-duration: .01ms !important;
+        }
+    }
+</style>
+
+<div class="bg-orbs" aria-hidden="true"><span></span><span></span><span></span></div>
+<div class="bg-floaters" aria-hidden="true"><span style="--x:6%;--s:22px;--d:15s;--delay:0s;--sway:40px"></span><span style="--x:14%;--s:14px;--d:19s;--delay:-4s;--sway:-30px"></span><span style="--x:22%;--s:34px;--d:24s;--delay:-9s;--sway:50px"></span><span style="--x:31%;--s:10px;--d:13s;--delay:-2s;--sway:25px"></span><span style="--x:40%;--s:26px;--d:21s;--delay:-12s;--sway:-45px"></span><span style="--x:48%;--s:16px;--d:17s;--delay:-6s;--sway:35px"></span><span style="--x:57%;--s:38px;--d:26s;--delay:-15s;--sway:-55px"></span><span style="--x:65%;--s:12px;--d:14s;--delay:-1s;--sway:30px"></span><span style="--x:73%;--s:24px;--d:20s;--delay:-8s;--sway:-40px"></span><span style="--x:81%;--s:18px;--d:16s;--delay:-11s;--sway:45px"></span><span style="--x:89%;--s:30px;--d:23s;--delay:-5s;--sway:-35px"></span><span style="--x:95%;--s:13px;--d:18s;--delay:-14s;--sway:20px"></span><span style="--x:11%;--s:28px;--d:25s;--delay:-18s;--sway:40px"></span><span style="--x:52%;--s:9px;--d:12s;--delay:-7s;--sway:-25px"></span><span style="--x:77%;--s:20px;--d:22s;--delay:-20s;--sway:30px"></span></div>
+
+<script>
+    (function () {
+        // Click ripple on any card button
+        document.addEventListener('click', function (e) {
+            var btn = e.target.closest && e.target.closest('.container-compile .btn, .card-form .btn, .centered-page > .card .btn, main .btn');
+            if (!btn) return;
+            var rect = btn.getBoundingClientRect();
+            var size = Math.max(rect.width, rect.height);
+            var dot = document.createElement('span');
+            dot.className = 'ripple';
+            dot.style.width = dot.style.height = size + 'px';
+            dot.style.left = (e.clientX - rect.left - size / 2) + 'px';
+            dot.style.top = (e.clientY - rect.top - size / 2) + 'px';
+            btn.appendChild(dot);
+            setTimeout(function () { dot.remove(); }, 600);
+        });
+    })();
+</script>

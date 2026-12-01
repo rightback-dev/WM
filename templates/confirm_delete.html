@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Confirm deletion</title>
+    {% include 'theme_head.html' %}
+    <style>
+        /* Own simple entrance for this card; always ends fully visible */
+        main .confirm-card { opacity: 1; animation: confirm-in .6s cubic-bezier(.22, 1, .36, 1) both; }
+        @keyframes confirm-in {
+            from { opacity: 0; transform: translateY(20px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+    {% include 'page_effects.html' %}
+    {% include 'navbar.html' %}
+
+    <main class="settings-main confirm-delete-main">
+        {% include '_flash.html' %}
+
+        <section class="settings-section danger-zone confirm-card">
+            <div class="settings-section-head">
+                <span class="settings-section-icon">
+                    <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/>
+                    </svg>
+                </span>
+                <div>
+                    <h3>Last step</h3>
+                    <p class="muted">The code proves you own the email address.</p>
+                </div>
+            </div>
+
+            <h2>Delete {{ username }}?</h2>
+            <p class="muted">
+                Your account and <strong>all of your purchases</strong> will be permanently removed.
+                This cannot be undone. The code expires in 15 minutes.
+            </p>
+
+            <form method="POST" action="{{ url_for('confirm_delete') }}"
+                  onsubmit="return confirm('Permanently delete your account and purchases?');">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div class="form-group">
+                    <label for="code">6-digit code from your email</label>
+                    <input type="text" id="code" name="code" inputmode="numeric"
+                           pattern="[0-9]{6}" maxlength="6" minlength="6"
+                           placeholder="000000" required autocomplete="one-time-code">
+                </div>
+                <div class="form-group">
+                    <label for="confirmation">Type <strong>{{ username }}</strong> to confirm</label>
+                    <input type="text" id="confirmation" name="confirmation"
+                           placeholder="{{ username }}" required autocomplete="off">
+                </div>
+                <button type="submit" class="btn btn-danger">Delete permanently</button>
+                <a href="{{ url_for('settings') }}" class="btn btn-secondary">Cancel</a>
+            </form>
+
+            <form method="POST" action="{{ url_for('resend_delete_code') }}" style="margin-top: 14px;">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-secondary">Resend code</button>
+            </form>
+        </section>
+    </main>
+
+    {% include 'theme_toggle.html' %}
+</body>
+</html>

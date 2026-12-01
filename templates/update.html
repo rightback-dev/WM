@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Update Purchase</title>
+    <!-- Includi qui i percorsi corretti per i tuoi file CSS statici -->
+    {% include 'theme_head.html' %}
+    </head>
+<body>
+
+    {% include 'navbar.html' %}
+
+    <div class="container-compile card">
+        {% with messages = get_flashed_messages(with_categories=true) %} 
+            {% if messages %} 
+                {% for category, message in messages %}
+                    <div id="{% if category == 'success' %}success-message{% else %}error-message{% endif %}">
+                        {{ message }}
+                    </div>
+                {% endfor %} 
+            {% endif %} 
+        {% endwith %}
+
+        {% if purchase %}
+            <!-- State A: Form to modify an existing purchase record -->
+            <h2>Update Purchase: {{ purchase['id'] }}</h2>
+            
+            <form method="POST" action="{{ url_for('update', purchase_id=purchase['id']) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                
+                <div class="form-group">
+                    <label for="product_name">Product Name</label>
+                    <input type="text" id="product_name" name="product_name" value="{{ purchase['product'] }}" required maxlength="32">
+                </div>
+
+                <div class="form-group">
+                    <label for="category">Category</label>
+                    <select id="category" name="category" required>
+                        <option value="">None</option>
+                        {% for category in categories %}
+                            <option value="{{ category }}" {% if purchase['category'] == category %}selected{% endif %}>
+                                {{ category }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="purchase_date">Purchase Date</label>
+                    <input type="date" id="purchase_date" name="purchase_date" value="{{ purchase['purchase_date'] }}" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="price">Price (€)</label>
+                    <input type="number" id="price" name="price" step="0.01" min="0" max="99999999.99" value="{{ purchase['price'] }}" required>
+                    <small style="color:#68738a;">Used only for a new product; an existing product keeps its catalogue price.</small>
+                </div>
+                
+                <!-- Action buttons -->
+                <div style="display: flex; gap: 15px; margin-top: 10px; grid-column: 1 / -1;">
+                    <button
+                        type="submit"
+                        class="btn btn-primary"
+                        style="flex: 2; margin-top: 0;"
+                    >
+                        Save Changes
+                    </button>
+
+                    <a
+                        href="{{ url_for('dashboard') }}"
+                        class="btn btn-danger"
+                        style="flex: 2; margin-top: 0;"
+                    >
+                        Cancel
+                    </a>
+                </div>
+            </form>
+
+        {% else %}
+            <!-- State B: No ID loaded, prompt user for a manual lookup ID -->
+            <h2>Find Purchase to Update</h2>
+            <p style="text-align: center; color: #68738a; margin-bottom: 24px; font-size: 0.95rem;">
+                Enter the numeric Purchase ID below to load and modify its details.
+            </p>
+            
+            <form method="POST" action="{{ url_for('update') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div class="form-group">
+                    <label for="lookup_id">Purchase ID</label>
+                    <input type="number" id="lookup_id" name="lookup_id" placeholder="e.g. 12" required min="1" max="2147483647">
+                </div>
+                
+                <!-- Action buttons -->
+                <div style="display: flex; gap: 15px; margin-top: 10px; grid-column: 1 / -1;">
+                    <button
+                        type="submit"
+                        class="btn btn-primary"
+                        style="flex: 2; margin-top: 0;"
+                    >
+                        Find & Edit
+                    </button>
+
+                    <a
+                        href="{{ url_for('dashboard') }}"
+                        class="btn btn-danger"
+                        style="flex: 2; margin-top: 0;"
+                    >
+                        Back
+                    </a>
+                </div>
+            </form>
+        {% endif %}
+    </div>
+
+    {% include 'theme_toggle.html' %}
+</body>
+</html>

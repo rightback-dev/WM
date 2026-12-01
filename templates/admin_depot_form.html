@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Add Depot</title>
+    {% include 'theme_head.html' %}
+    </head>
+<body>
+    {% include 'page_effects.html' %}
+    {% include 'navbar.html' %}
+
+    <div class="container-compile card">
+        <h2>Create New Depot</h2>
+        {% include '_flash.html' %}
+        
+        <form method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="form-group">
+                <label for="name">Depot Name</label>
+                <input type="text" id="name" name="name" required>
+            </div>
+            <div class="form-group">
+                <label for="city">City</label>
+                <input type="text" id="city" name="city" required>
+            </div>
+            <div style="display:flex; gap:15px; margin-top:20px;">
+                <button type="submit" class="btn btn-primary" style="flex:2;margin-top:0;">Create Depot</button>
+                <a href="{{ url_for('depots') }}" class="btn btn-danger" style="flex:2;margin-top:0;">Cancel</a>
+            </div>
+        </form>
+    </div>
+    {% include 'theme_toggle.html' %}
+</body>
+</html>

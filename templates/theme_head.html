@@ -1,0 +1,12 @@
+<!-- Favicon from the logo stored in the DB, plus early theme setup to avoid a flash. -->
+<link rel="icon" type="image/png" href="{{ url_for('serve_image', image_key='site_logo') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
+<script>
+    (function () {
+        var saved = localStorage.getItem('theme');
+        var dark = saved
+            ? saved === 'dark'
+            : window.matchMedia('(prefers-color-scheme: dark)').matches;
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+    })();
+</script>

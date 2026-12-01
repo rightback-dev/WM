@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+        
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Remove Purchase</title>
+        
+        {% include 'theme_head.html' %}
+    </head>
+
+    <body>
+    {% include 'page_effects.html' %}
+        {% include 'navbar.html' %}
+        
+        <main style="max-width: 1300px; margin: 30px auto; padding: 0 20px;">
+            <div class="container-compile">
+                <h2>Remove Purchase ID</h2>
+                
+                <!-- Flash messages -->
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        {% for category, message in messages %}
+                            <p id="{{ 'error-message' if category == 'error' else 'success-message' }}">{{ message }}</p>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+
+                <form action="{{ url_for('remove') }}" method="POST">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <div class="input-group">
+                        <label for="purchase_id">Purchase ID</label>
+                        <input type="text" id="purchase_id" name="purchase_id"
+                            placeholder="Enter purchase id" 
+                            autocomplete="off" 
+                            maxlength="10"
+                            inputmode="numeric"
+                            pattern="[0-9]+"
+                            minlength="1"
+                            required
+                        >
+                    </div>
+
+                    <div style="display: flex; gap: 15px; margin-top: 10px; grid-column: 1 / -1;">
+                        <button type="submit" class="btn btn-danger " style="flex: 2; margin-top: 0;">Remove</button>
+                        <a href="{{ url_for('dashboard') }}" class="btn btn-primary " style="flex: 2; margin-top: 0;">Back</a>
+                    </div>
+                </form>
+            </div>
+        </main>
+        {% include 'theme_toggle.html' %}
+</body>
+</html>
