@@ -643,6 +643,7 @@ def _purchase_form_values(form):
 
 @app.route("/admin/purchases/<int:purchase_id>/edit", methods=["GET", "POST"])
 @admin_required
+@login_required
 def admin_edit_purchase(purchase_id):
     purchase = admin_get_purchase(purchase_id)
     if not purchase:
