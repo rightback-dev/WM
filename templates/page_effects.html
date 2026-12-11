@@ -56,7 +56,7 @@
     }
     @property --border-angle { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
     .container-compile, .card-form, .centered-page > .card { isolation: isolate; }
-    .container-compile, .card-form, .centered-page > .card::before {
+    :is(.container-compile, .card-form, .centered-page > .card)::before {
         content: ""; position: absolute; inset: 0; padding: 2px;
         border-radius: inherit;
         background: conic-gradient(from var(--border-angle), transparent 0%, transparent 60%, var(--anim-accent) 85%, transparent 100%);

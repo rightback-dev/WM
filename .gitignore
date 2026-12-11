@@ -1,3 +1,6 @@
 # Notes directory
 local-notes/
 .env
+
+# Python virtual environment
+venv/
